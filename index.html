@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Nana! ✨</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Quicksand', sans-serif; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; color: #1e3a5f; overflow-x: hidden; padding: 16px; }
+    .card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); width: 100%; max-width: 400px; border-radius: 28px; padding: 28px 22px; text-align: center; box-shadow: 0 15px 35px rgba(2, 132, 199, 0.18); border: 3px solid #fff; position: relative; z-index: 2; animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.9) translateY(15px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    h1, h2, h3 { font-family: 'Fredoka', sans-serif; color: #0284c7; margin-bottom: 10px; }
+    h2 { font-size: 1.5rem; }
+    p { font-size: 0.96rem; line-height: 1.55; color: #334155; margin-bottom: 18px; }
+    .btn { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border: none; padding: 13px 28px; border-radius: 50px; font-family: 'Fredoka', sans-serif; font-size: 1.05rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32); transition: transform 0.15s ease; display: inline-block; margin-top: 6px; }
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+    .countdown-num { font-family: 'Fredoka', sans-serif; font-size: 4rem; font-weight: 700; color: #0ea5e9; margin: 10px 0; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0 22px; }
+    .pin-dot { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #38bdf8; background: transparent; transition: all 0.2s; }
+    .pin-dot.filled { background: #0284c7; transform: scale(1.15); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 260px; margin: 0 auto 16px; }
+    .key-btn { background: #f0f9ff; border: 2px solid #bae6fd; color: #0284c7; font-family: 'Fredoka', sans-serif; font-size: 1.3rem; font-weight: 600; padding: 13px 0; border-radius: 16px; cursor: pointer; }
+    .key-btn:active { background: #bae6fd; transform: scale(0.94); }
+    .key-btn.clear { background: #e0f2fe; color: #0369a1; }
+    .error-msg { color: #e11d48; font-size: 0.88rem; font-weight: 700; min-height: 20px; margin-bottom: 6px; }
+    .wheel-container { position: relative; width: 240px; height: 240px; margin: 18px auto 22px; }
+    .wheel-pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #0369a1; z-index: 10; }
+    .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25); position: relative; overflow: hidden; background: conic-gradient(#38bdf8 0deg 120deg, #fb7185 120deg 240deg, #34d399 240deg 360deg); transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+    .wheel-label { position: absolute; width: 60px; text-align: center; font-size: 2.2rem; left: 50%; top: 50%; transform-origin: 0 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+    .lbl-1 { transform: rotate(-30deg) translate(30px, -70px) rotate(30deg); }
+    .lbl-2 { transform: rotate(90deg) translate(30px, -70px) rotate(-90deg); }
+    .lbl-3 { transform: rotate(210deg) translate(30px, -70px) rotate(-210deg); }
+    .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; z-index: 5; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #fff; border-radius: 24px; padding: 26px 22px; max-width: 330px; width: 100%; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+    .mem-card { aspect-ratio: 1; background: linear-gradient(135deg, #38bdf8, #0284c7); border-radius: 14px; display: flex; justify-content: center; align-items: center; font-size: 1.65rem; cursor: pointer; color: transparent; transition: transform 0.25s; }
+    .mem-card.flipped, .mem-card.matched { background: #f0f9ff; border: 2px solid #38bdf8; color: #000; transform: rotateY(180deg); }
+    .maze-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; background: #bae6fd; padding: 6px; border-radius: 16px; max-width: 265px; margin: 14px auto; }
+    .maze-cell { aspect-ratio: 1; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 1.15rem; }
+    .maze-wall { background: #0284c7; }
+    .maze-path { background: #fff; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 52px); gap: 8px; justify-content: center; margin: 14px auto 10px; }
+    .dpad-btn { height: 48px; background: #f0f9ff; border: 2px solid #7dd3fc; color: #0284c7; border-radius: 14px; font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+    .dpad-btn:active { background: #bae6fd; }
+    .letter-box { background: #f0f9ff; border: 2px dashed #38bdf8; border-radius: 18px; padding: 18px 16px; text-align: left; max-height: 310px; overflow-y: auto; margin-bottom: 16px; }
+    .letter-box p { font-size: 0.93rem; margin-bottom: 12px; color: #1e3a5f; }
+    .big-emoji { font-size: 3.2rem; margin-bottom: 10px; display: block; }
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="card screen active" id="screen-loading">
+    <div class="countdown-num" id="countdown">3</div>
+    <h2>Sabar yaaa... ⏳</h2>
+    <p>Lagi siapin halaman berikutnya buat Nana...</p>
+  </div>
+
+  <div class="card screen" id="screen-welcome">
+    <span class="big-emoji">🎂✨</span>
+    <h2>Halooo Nanaaa 🤍</h2>
+    <p>Aku punya kejutan buat kamu tapi kamu harus selesain dulu mini games dari akuuu.</p>
+    <button class="btn" onclick="goToScreen('screen-pin')">Mulai!</button>
+  </div>
+
+  <div class="card screen" id="screen-pin">
+    <h2>Masukkan PIN Sandi</h2>
+    <p>Masukkan 5 digit kode akses</p>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="error-msg" id="pin-error"></div>
+    <div class="keypad">
+      <button class="key-btn" onclick="pressPin('1')">1</button>
+      <button class="key-btn" onclick="pressPin('2')">2</button>
+      <button class="key-btn" onclick="pressPin('3')">3</button>
+      <button class="key-btn" onclick="pressPin('4')">4</button>
+      <button class="key-btn" onclick="pressPin('5')">5</button>
+      <button class="key-btn" onclick="pressPin('6')">6</button>
+      <button class="key-btn" onclick="pressPin('7')">7</button>
+      <button class="key-btn" onclick="pressPin('8')">8</button>
+      <button class="key-btn" onclick="pressPin('9')">9</button>
+      <button class="key-btn clear" onclick="clearPin()">C</button>
+      <button class="key-btn" onclick="pressPin('0')">0</button>
+      <button class="key-btn" onclick="checkPin()">✓</button>
+    </div>
+    <button class="btn" onclick="checkPin()">Lanjut</button>
+  </div>
+
+  <div class="card screen" id="screen-wheel">
+    <h2>Mini Game 1: Putar Roda 🎡</h2>
+    <p>Putar rodanya dan terima tantangan berhadiahmu!</p>
+    <div class="wheel-container">
+      <div class="wheel-pointer"></div>
+      <div class="wheel" id="wheel">
+        <div class="wheel-label lbl-1">📸</div>
+        <div class="wheel-label lbl-2">💋</div>
+        <div class="wheel-label lbl-3">➡️</div>
+        <div class="wheel-center">💙</div>
+      </div>
+    </div>
+    <button class="btn" id="spin-btn" onclick="spinWheel()">Putar Sekarang!</button>
+    <button class="btn" id="wheel-next-btn" style="display:none;" onclick="goToScreen('screen-memory')">Lanjut</button>
+  </div>
+  <div class="modal-overlay" id="wheel-modal">
+    <div class="modal-box">
+      <h3 id="modal-title">Pesan 💌</h3>
+      <p id="modal-text"></p>
+      <button class="btn" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+
+  <div class="card screen" id="screen-memory">
+    <h2>Mini Game 2: Cocokkan Gambar</h2>
+    <p>Temukan pasangan kartu yang sama!</p>
+    <div class="memory-grid" id="memory-grid"></div>
+    <button class="btn" id="mem-next-btn" style="display:none;" onclick="goToScreen('screen-maze')">Lanjut</button>
+  </div>
+
+  <div class="card screen" id="screen-maze">
+    <h2>Mini Game 3: Labirin 🗺️</h2>
+    <p>Bantu Kucing temukan Surat Cinta di ujung labirin panjang!</p>
+    <div class="maze-grid" id="maze-grid"></div>
+    <div class="dpad">
+      <div></div><button class="dpad-btn" onclick="moveCat(0, -1)">▲</button><div></div>
+      <button class="dpad-btn" onclick="moveCat(-1, 0)">◀</button>
+      <button class="dpad-btn" onclick="moveCat(0, 1)">▼</button>
+      <button class="dpad-btn" onclick="moveCat(1, 0)">▶</button>
+    </div>
+    <button class="btn" id="maze-next-btn" style="display:none;" onclick="goToScreen('screen-done')">Lanjut</button>
+  </div>
+
+  <div class="card screen" id="screen-done">
+    <span class="big-emoji">🎉🥳</span>
+    <h2>Yeayyy Selesai!! 🎉</h2>
+    <p>Kamu hebat banget berhasil lewatin semua tantangannya!</p>
+    <button class="btn" onclick="startWishTimer()">Lanjut ➡</button>
+  </div>
+
+  <div class="card screen" id="screen-wish">
+    <span class="big-emoji">🕯️✨</span>
+    <h2>Buat Permohonan Duluuu... 🤫</h2>
+    <p>Pejamkan mata kamu sebentar, pikirkan keinginan terbesar kamu di umur 19 tahun ini, lalu aminkan dalam hati yaaa...</p>
+    <div class="countdown-num" id="wish-timer" style="font-size:2.5rem;">15</div>
+    <button class="btn" id="wish-done-btn" disabled onclick="openLetter()">Udah Done! 👍</button>
+  </div>
+
+  <div class="card screen" id="screen-letter">
+    <span class="big-emoji">🎂💙</span>
+    <h2>For You, Nanaaa 💙</h2>
+    <div class="letter-box">
+      <p><strong>Happy 19th Birthday, Nana! 🎉🤍</strong></p>
+      <p>Selamat bertambah usia yang ke-19! Di umur yang baru ini, semoga kamu selalu diberikan kesehatan, ketenangan hati, dan kebahagiaan yang melimpah. Terima kasih sudah bertahan dan tumbuh sejauh ini dengan sangat hebat—aku bangga sama kamu.</p>
+      <p>Semoga rezekinya makin lancar, segala urusannya selalu dimudahkan, dan kamu selalu dikelilingi orang-orang baik yang sayang sama kamu. Jangan lupa kirim pap cantiknya hari ini ya, ditunggu! Semoga tahun ini jadi salah satu tahun terbaik dalam hidupmu! ✨🎂💙</p>
+    </div>
+    <button class="btn" onclick="goToScreen('screen-end')">Lanjut</button>
+  </div>
+
+  <div class="card screen" id="screen-end">
+    <span class="big-emoji">🥰💙</span>
+    <h2>Makasi Udah Baca 🥰</h2>
+    <p>Sekali lagi selamat ulang tahun yang ke-19 yaaa...</p>
+    <h3>Babayyy! 👋🤍</h3>
+    <button class="btn" onclick="location.reload()">Main Lagi 🔄</button>
+  </div>
+
+  <script>
+    let loadSec = 3;
+    const loadEl = document.getElementById('countdown');
+    const loadTimer = setInterval(() => {
+      loadSec--;
+      if (loadSec > 0) loadEl.textContent = loadSec;
+      else { clearInterval(loadTimer); goToScreen('screen-welcome'); }
+    }, 1000);
+
+    function goToScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    let pinInput = "";
+    const CORRECT_PIN = "61207";
+    function updatePinDots() { document.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinInput.length)); }
+    function pressPin(num) { if (pinInput.length < 5) { pinInput += num; document.getElementById('pin-error').textContent = ""; updatePinDots(); } }
+    function clearPin() { pinInput = ""; document.getElementById('pin-error').textContent = ""; updatePinDots(); }
+    function checkPin() {
+      if (pinInput === CORRECT_PIN) goToScreen('screen-wheel');
+      else { document.getElementById('pin-error').textContent = "PIN salah! Coba lagi yaaa 😜"; pinInput = ""; updatePinDots(); }
+    }
+
+    let spinCount = 0, currentDeg = 0, isSpinning = false;
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true; spinCount++;
+      const wheel = document.getElementById('wheel'), spinBtn = document.getElementById('spin-btn');
+      spinBtn.disabled = true;
+      const targetAngle = (spinCount === 1) ? 300 : 60;
+      const extraSpins = 360 * (5 + spinCount);
+      const remainder = currentDeg % 360;
+      currentDeg += extraSpins + (targetAngle - remainder + 360) % 360;
+      wheel.style.transform = `rotate(${currentDeg}deg)`;
+      setTimeout(() => {
+        isSpinning = false;
+        if (spinCount === 1) {
+          document.getElementById('modal-text').textContent = "Kirim pap yg cantik di hari ultah ini 📸✨";
+          document.getElementById('wheel-modal').classList.add('active');
+          spinBtn.disabled = false; spinBtn.textContent = "Putar Lagi!";
+        } else {
+          document.getElementById('modal-text').textContent = "Yeay! Kamu dapat Lanjut ke mini game berikutnya ➡️🎉";
+          document.getElementById('wheel-modal').classList.add('active');
+          spinBtn.style.display = 'none';
+          document.getElementById('wheel-next-btn').style.display = 'inline-block';
+        }
+      }, 3600);
+    }
+    function closeModal() { document.getElementById('wheel-modal').classList.remove('active'); }
+
+    const emojis = ['🎂','🎂','🎈','🎈','🎁','🎁','💙','💙','✨','✨','🥳','🥳'];
+    let shuffled = emojis.sort(() => 0.5 - Math.random()), flipped = [], matchedCount = 0;
+    const memGrid = document.getElementById('memory-grid');
+    shuffled.forEach((em) => {
+      const card = document.createElement('div');
+      card.className = 'mem-card'; card.dataset.val = em; card.textContent = em;
+      card.onclick = () => {
+        if (flipped.length === 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+        card.classList.add('flipped'); flipped.push(card);
+        if (flipped.length === 2) {
+          if (flipped[0].dataset.val === flipped[1].dataset.val) {
+            flipped.forEach(c => c.classList.add('matched')); flipped = []; matchedCount += 2;
+            if (matchedCount === emojis.length) document.getElementById('mem-next-btn').style.display = 'inline-block';
+          } else { setTimeout(() => { flipped.forEach(c => c.classList.remove('flipped')); flipped = []; }, 700); }
+        }
+      };
+      memGrid.appendChild(card);
+    });
+
+    const mazeMap = [,
+ ,
+ ,
+ ,
+ ,
+ ,
+      [0,0,0,1,0,0,0]
+    ];
+    let catPos = {x:0, y:0}, goalPos = {x:6, y:6};
+    function renderMaze() {
+      const grid = document.getElementById('maze-grid'); grid.innerHTML = '';
+      for (let y=0; y<7; y++) {
+        for (let x=0; x<7; x++) {
+          const cell = document.createElement('div');
+          cell.className = 'maze-cell ' + (mazeMap[y][x] === 1 ? 'maze-wall' : 'maze-path');
+          if (x === catPos.x && y === catPos.y) cell.textContent = '🐱';
+          else if (x === goalPos.x && y === goalPos.y) cell.textContent = '💌';
+          grid.appendChild(cell);
+        }
+      }
+    }
+    function moveCat(dx, dy) {
+      const nx = catPos.x + dx, ny = catPos.y + dy;
+      if (nx>=0 && nx<7 && ny>=0 && ny<7 && mazeMap[ny][nx] === 0) {
+        catPos = {x:nx, y:ny}; renderMaze();
+        if (nx === goalPos.x && ny === goalPos.y) document.getElementById('maze-next-btn').style.display = 'inline-block';
+      }
+    }
+    renderMaze();
+
+    function startWishTimer() {
+      goToScreen('screen-wish');
+      let sec = 15;
+      const timerEl = document.getElementById('wish-timer'), doneBtn = document.getElementById('wish-done-btn');
+      const wInterval = setInterval(() => {
+        sec--;
+        if (sec > 0) timerEl.textContent = sec;
+        else { clearInterval(wInterval); timerEl.textContent = "✨"; doneBtn.disabled = false; }
+      }, 1000);
+    }
+
+    function openLetter() { goToScreen('screen-letter'); startConfetti(); }
+    function startConfetti() {
+      const canvas = document.getElementById('confetti'), ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const pieces = Array.from({length: 80}, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4, c: ['#38bdf8','#0284c7','#fbbf24','#f472b6','#34d399'][Math.floor(Math.random()*5)],
+        s: Math.random() * 3 + 2
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+          p.y += p.s; if (p.y > canvas.height) p.y = -10;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
